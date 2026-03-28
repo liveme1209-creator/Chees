@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Praveen Chess AI</title>
+
+<style>
+body {
+    text-align: center;
+    font-family: Arial;
+    background: #222;
+    color: white;
+}
+
+h1 {
+    margin-top: 10px;
+}
+
+#board {
+    width: 400px;
+    height: 400px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    border: 5px solid #8B4513;
+}
+
+.square {
+    width: 50px;
+    height: 50px;
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.white {
+    background: #f0d9b5;
+}
+
+.black {
+    background: #b58863;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>♟️ Praveen Chess vs AI</h1>
+<div id="board"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+
+<script>
+
+const game = new Chess();
+const board = document.getElementById("board");
+
+let selected = null;
+
+// Unicode pieces
+const pieces = {
+    p: "♟", r: "♜", n: "♞", b: "♝", q: "♛", k: "♚",
+    P: "♙", R: "♖", N: "♘", B: "♗", Q: "♕", K: "♔"
+};
+
+function drawBoard() {
+    board.innerHTML = "";
+    const boardState = game.board();
+
+    for(let i=0;i<8;i++){
+        for(let j=0;j<8;j++){
+
+            const square = document.createElement("div");
+            square.classList.add("square");
+
+            const color = (i+j)%2===0 ? "white" : "black";
+            square.classList.add(color);
+
+            const piece = boardState[i][j];
+            if(piece){
+                square.innerText = pieces[piece.color === "w" ? piece.type.toUpperCase() : piece.type];
+            }
+
+            square.dataset.row = i;
+            square.dataset.col = j;
+
+            square.onclick = () => handleClick(i, j);
+
+            board.appendChild(square);
+        }
+    }
+}
+
+function handleClick(i,j){
+    const move = game.moves({ verbose: true });
+
+    if(selected){
+        const from = selected;
+        const to = {row:i,col:j};
+
+        const moveObj = {
+            from: String.fromCharCode(97+from.col) + (8-from.row),
+            to: String.fromCharCode(97+to.col) + (8-to.row),
+            promotion: 'q'
+        };
+
+        const result = game.move(moveObj);
+
+        if(result){
+            selected = null;
+            drawBoard();
+            setTimeout(aiMove, 300);
+        } else {
+            selected = null;
+        }
+
+    } else {
+        selected = {row:i,col:j};
+    }
+}
+
+function aiMove(){
+    const moves = game.moves();
+
+    if(moves.length === 0) return;
+
+    const randomMove = moves[Math.floor(Math.random() * moves.length)];
+    game.move(randomMove);
+    drawBoard();
+}
+
+drawBoard();
+
+</script>
+
+</body>
+</html>
